@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help Desk · FAQ Assistant</title>
+<style>
+  :root {
+    --ink: #182129;
+    --paper: #F3EFE7;
+    --panel: #FFFFFF;
+    --line: #DCD4C4;
+    --accent: #2E6F5E;
+    --accent-soft: #E4EFEA;
+    --user-bubble: #2E6F5E;
+    --bot-bubble: #FFFFFF;
+    --muted: #7A7268;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    font-family: 'Iowan Old Style', 'Georgia', serif;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .desk {
+    width: 100%;
+    max-width: 620px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 1px 0 var(--line);
+    overflow: hidden;
+  }
+  .desk-header {
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .desk-header .ticket {
+    font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .desk-header h1 {
+    font-size: 21px;
+    margin: 2px 0 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .status-dot::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  #log {
+    height: 420px;
+    overflow-y: auto;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background:
+      repeating-linear-gradient(
+        transparent, transparent 27px, rgba(24,33,41,0.035) 28px
+      );
+  }
+  .row { display: flex; }
+  .row.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    font-size: 15px;
+    line-height: 1.45;
+    border-radius: 4px;
+  }
+  .row.bot .bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--line);
+    border-top-left-radius: 0;
+  }
+  .row.user .bubble {
+    background: var(--user-bubble);
+    color: #fff;
+    border-top-right-radius: 0;
+  }
+  .meta {
+    font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
+    letter-spacing: 0.03em;
+  }
+  .row.user .meta { text-align: right; }
+
+  .chips {
+    padding: 0 26px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+  }
+  .chip {
+    font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .chip:hover { background: #d3e6dd; }
+
+  form {
+    display: flex;
+    gap: 10px;
+    padding: 18px 26px 24px;
+  }
+  #msg {
+    flex: 1;
+    padding: 11px 13px;
+    font-family: inherit;
+    font-size: 15px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  #msg:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button[type="submit"] {
+    font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0 20px;
+    border: none;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  button[type="submit"]:hover { background: #26594c; }
+  button[type="submit"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  #log::-webkit-scrollbar { width: 8px; }
+  #log::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="desk">
+  <div class="desk-header">
+    <div>
+      <div class="ticket">Support Ticket · FAQ Line</div>
+      <h1>Help Desk Assistant</h1>
+    </div>
+    <div class="status-dot">online</div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div id="log">
+    <div class="row bot">
+      <div>
+        <div class="bubble">Hi, I'm your FAQ assistant. Ask me anything about orders, shipping, payments, or returns — or tap a suggestion above.</div>
+        <div class="meta">ASSISTANT</div>
+      </div>
+    </div>
+  </div>
+
+  <form id="chat-form">
+    <input id="msg" type="text" placeholder="Type your question…" autocomplete="off" />
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+const log = document.getElementById('log');
+const form = document.getElementById('chat-form');
+const input = document.getElementById('msg');
+const chipsWrap = document.getElementById('chips');
+
+function addRow(text, who, meta) {
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+  const wrap = document.createElement('div');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+  if (meta) {
+    const m = document.createElement('div');
+    m.className = 'meta';
+    m.textContent = meta;
+    wrap.appendChild(m);
+  }
+  row.appendChild(wrap);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function sendMessage(text) {
+  addRow(text, 'user', 'YOU');
+  input.value = '';
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    const meta = data.matched
+      ? 'MATCHED · confidence ' + (data.confidence * 100).toFixed(0) + '%'
+      : 'NO CONFIDENT MATCH';
+    addRow(data.answer, 'bot', meta);
+  } catch (err) {
+    addRow('Sorry, something went wrong reaching the server.', 'bot', 'ERROR');
+  }
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  sendMessage(text);
+});
+
+// Load a handful of FAQ questions as quick-suggestion chips
+fetch('/api/faqs')
+  .then(r => r.json())
+  .then(faqs => {
+    faqs.slice(0, 5).forEach(f => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.textContent = f.question;
+      chip.addEventListener('click', () => sendMessage(f.question));
+      chipsWrap.appendChild(chip);
+    });
+  })
+  .catch(() => {});
+</script>
+
+</body>
+</html>
